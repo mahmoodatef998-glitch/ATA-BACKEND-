@@ -32,7 +32,7 @@ export async function GET(request: Request) {
       where: {
         stage: 'AWAITING_DEPOSIT',
         depositPaid: false,
-        purchase_orders: {
+        quotations: {
           some: {
             depositRequired: true,
           }
@@ -117,8 +117,8 @@ export async function GET(request: Request) {
                   
                   <div class="info-row">
                     <strong>Payment Required:</strong><br>
-                    Deposit Percentage: ${po.depositPercent}%<br>
-                    Deposit Amount: <span class="amount">${po.depositAmount?.toLocaleString()} AED</span>
+                    Deposit Percentage: ${order.depositPercentage || 0}%<br>
+                    Deposit Amount: <span class="amount">${order.depositAmount?.toLocaleString() || 'N/A'} AED</span>
                   </div>
                   
                   ${po.notes ? `
@@ -158,7 +158,7 @@ export async function GET(request: Request) {
           orderId: order.id,
           client: order.clients.name,
           email: order.clients.email,
-          amount: po.depositAmount,
+          amount: order.depositAmount || 0,
           daysOverdue: daysOverdue,
           status: 'sent'
         });

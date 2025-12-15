@@ -509,13 +509,15 @@ export function canAssignRole(
  * Check if role can access Our Team module
  */
 export function canAccessTeamModule(role: UserRole): boolean {
-  const teamRoles = [
+  const teamRoles: UserRole[] = [
     UserRole.ADMIN,
     UserRole.HR,
     UserRole.OPERATIONS_MANAGER,
     UserRole.SUPERVISOR,
     UserRole.TECHNICIAN,
     UserRole.ACCOUNTANT,
+    UserRole.FACTORY_SUPERVISOR,
+    UserRole.SALES_REP,
   ];
   return teamRoles.includes(role);
 }
@@ -526,7 +528,7 @@ export function canAccessTeamModule(role: UserRole): boolean {
  * Supervisor, HR, and Technician can only access Our Team section
  */
 export function canAccessOtherModules(role: UserRole): boolean {
-  const allowedRoles = [
+  const allowedRoles: UserRole[] = [
     UserRole.ADMIN,
     UserRole.OPERATIONS_MANAGER,
     UserRole.ACCOUNTANT,

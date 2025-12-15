@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth-helpers";
+import { handleApiError } from "@/lib/error-handler";
 import { UserRole, Prisma } from "@prisma/client";
 
 export async function GET(request: NextRequest) {

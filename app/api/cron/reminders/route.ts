@@ -35,8 +35,11 @@ export async function GET(request: NextRequest) {
       include: {
         clients: true,
         companies: true,
-        purchase_orders: {
+        quotations: {
           where: { depositRequired: true },
+          take: 1,
+        },
+        purchase_orders: {
           take: 1,
         },
       },
@@ -93,7 +96,7 @@ export async function GET(request: NextRequest) {
             <h2>Payment Reminder</h2>
             <p>Dear ${order.clients.name},</p>
             <p>This is a friendly reminder that your deposit payment for Order #${order.id} is pending.</p>
-            ${po ? `<p><strong>Deposit Amount:</strong> ${po.depositPercent}% = AED ${po.depositAmount}</p>` : ''}
+            ${order.depositPercentage ? `<p><strong>Deposit Amount:</strong> ${order.depositPercentage}% = AED ${order.depositAmount || 'N/A'}</p>` : ''}
             <p><strong>Days since order:</strong> ${daysOverdue} days</p>
             <p>Please complete the payment to proceed with manufacturing.</p>
             <p>If you have already made the payment, please contact us.</p>

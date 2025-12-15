@@ -45,5 +45,13 @@ declare global {
   var io: Server | undefined;
 }
 
+/**
+ * Get the global Socket.io instance
+ * Returns undefined if not initialized
+ */
+export function getSocketIO(): Server | undefined {
+  return global.io;
+}
+
 
 

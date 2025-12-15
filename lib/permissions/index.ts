@@ -29,26 +29,26 @@ export {
   withRole,
 } from "./middleware";
 
-// Frontend hooks
-export {
-  usePermission,
-  useAnyPermission,
-  useCanAssignRole,
-  useCanAccessTeamModule,
-  useCanAccessOtherModules,
-  useUserRole,
-  useIsAdmin,
-  useIsHROrOperationsManager,
-  useIsSupervisor,
-  useIsTechnician,
-} from "./hooks";
+// Frontend hooks - Removed (frontend only, not needed in backend)
+// export {
+//   usePermission,
+//   useAnyPermission,
+//   useCanAssignRole,
+//   useCanAccessTeamModule,
+//   useCanAccessOtherModules,
+//   useUserRole,
+//   useIsAdmin,
+//   useIsHROrOperationsManager,
+//   useIsSupervisor,
+//   useIsTechnician,
+// } from "./hooks";
 
-// UI Components
-export {
-  PermissionGuard,
-  TeamModuleGuard,
-  OtherModulesGuard,
-  RoleAssignmentGuard,
-  PermissionButton,
-} from "./components";
+// UI Components - Removed (frontend only, not needed in backend)
+// export {
+//   PermissionGuard,
+//   TeamModuleGuard,
+//   OtherModulesGuard,
+//   RoleAssignmentGuard,
+//   PermissionButton,
+// } from "./components";
 

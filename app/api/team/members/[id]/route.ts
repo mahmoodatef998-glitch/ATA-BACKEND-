@@ -57,8 +57,8 @@ export async function GET(
     // Technicians can only view their own profile
     // Others need TEAM_MEMBERS_READ permission
     const sessionUserId = typeof session.user.id === "string" ? parseInt(session.user.id) : session.user.id;
-    const userRole = session.user.role;
-    const isAdmin = userRole === UserRole.ADMIN || userRole === "ADMIN" || String(userRole) === "ADMIN";
+    const userRole = session.user.role as UserRole;
+    const isAdmin = userRole === UserRole.ADMIN || String(userRole) === "ADMIN";
     
     // Admin can view any member, others need permission if not viewing own profile
     if (sessionUserId !== memberId && !isAdmin) {
@@ -400,8 +400,8 @@ export async function PATCH(
     const { userId, companyId } = await authorize(PermissionAction.USER_UPDATE);
     
     const session = await requireAuth();
-    const userRole = session.user.role;
-    const isAdmin = userRole === UserRole.ADMIN || userRole === "ADMIN" || String(userRole) === "ADMIN";
+    const userRole = session.user.role as UserRole;
+    const isAdmin = userRole === UserRole.ADMIN || String(userRole) === "ADMIN";
     
     const { id } = await params;
     const memberId = parseInt(id);
@@ -427,7 +427,7 @@ export async function PATCH(
     // Check if member exists and belongs to same company
     const existingMember = await prisma.users.findUnique({
       where: { id: memberId },
-      select: { companyId: true, role: true },
+      select: { companyId: true, role: true, email: true, isActive: true },
     });
 
     if (!existingMember) {
@@ -449,12 +449,14 @@ export async function PATCH(
     // Note: isAdmin is already defined above (line 398)
     
     // Only allow editing team member roles (all team module roles)
-    const allowedTeamRoles = [
+    const allowedTeamRoles: UserRole[] = [
       UserRole.TECHNICIAN,
       UserRole.SUPERVISOR,
       UserRole.HR,
       UserRole.OPERATIONS_MANAGER,
       UserRole.ACCOUNTANT,
+      UserRole.FACTORY_SUPERVISOR,
+      UserRole.SALES_REP,
       UserRole.ADMIN, // Admin can edit Admin accounts
     ];
     
@@ -684,7 +686,7 @@ export async function PATCH(
         select: { role: true },
       });
       
-      if (adminCheck && adminCheck.role !== UserRole.ADMIN && adminCheck.role !== "ADMIN") {
+      if (adminCheck && String(adminCheck.role) !== "ADMIN" && adminCheck.role !== UserRole.ADMIN) {
         // Emergency rollback - restore original role
         await prisma.users.update({
           where: { id: userId },
@@ -749,7 +751,7 @@ export async function DELETE(
     // Check if member exists and belongs to same company
     const existingMember = await prisma.users.findUnique({
       where: { id: memberId },
-      select: { companyId: true, role: true },
+      select: { companyId: true, role: true, email: true, isActive: true },
     });
 
     if (!existingMember) {
@@ -767,12 +769,14 @@ export async function DELETE(
     }
 
     // Only allow deleting team member roles (not Admin)
-    const allowedTeamRoles = [
+    const allowedTeamRoles: UserRole[] = [
       UserRole.TECHNICIAN,
       UserRole.SUPERVISOR,
       UserRole.HR,
       UserRole.OPERATIONS_MANAGER,
       UserRole.ACCOUNTANT,
+      UserRole.FACTORY_SUPERVISOR,
+      UserRole.SALES_REP,
     ];
     
     if (!allowedTeamRoles.includes(existingMember.role)) {

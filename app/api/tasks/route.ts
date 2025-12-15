@@ -32,7 +32,7 @@ import { logger } from "@/lib/logger";
  *         schema:
  *           type: string
  *           enum: [PENDING, IN_PROGRESS, COMPLETED, CANCELLED]
- *         description: Filter by task status (can be multiple: status=PENDING&status=IN_PROGRESS)
+ *         description: Filter by task status (can be multiple, use status=PENDING&status=IN_PROGRESS)
  *       - in: query
  *         name: assignedToId
  *         schema:
@@ -273,7 +273,7 @@ export async function POST(request: NextRequest) {
         description,
         assignedToId: assigneeIdsArray.length > 0 ? assigneeIdsArray[0] : null, // Legacy - first assignee
         assignedById: userId,
-        priority: priority as Prisma.TaskPriority,
+        priority: priority as any,
         deadline: deadline ? new Date(deadline) : null,
         location,
         locationLat,

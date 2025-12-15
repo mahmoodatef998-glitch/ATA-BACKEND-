@@ -9,13 +9,15 @@ import { UserRole } from "@prisma/client";
  * Inline function to avoid Edge Runtime import issues
  */
 function canAccessTeamModule(role: UserRole): boolean {
-  const teamRoles = [
+  const teamRoles: UserRole[] = [
     UserRole.ADMIN,
     UserRole.HR,
     UserRole.OPERATIONS_MANAGER,
     UserRole.SUPERVISOR,
     UserRole.TECHNICIAN,
     UserRole.ACCOUNTANT, // Accountant can access team module for attendance management
+    UserRole.FACTORY_SUPERVISOR,
+    UserRole.SALES_REP,
   ];
   return teamRoles.includes(role);
 }

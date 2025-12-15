@@ -14,8 +14,8 @@ export async function POST(request: NextRequest) {
     const clientIp = getClientIp(request);
     const rateLimit = await rateLimiter.check(
       `public-order:${clientIp}`,
-      RATE_LIMITS.PUBLIC_ORDER.limit,
-      RATE_LIMITS.PUBLIC_ORDER.windowMs
+      RATE_LIMITS.PUBLIC_ORDER_CREATE.limit,
+      RATE_LIMITS.PUBLIC_ORDER_CREATE.windowMs
     );
 
     if (!rateLimit.success) {
@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
         {
           status: 429,
           headers: {
-            "X-RateLimit-Limit": RATE_LIMITS.PUBLIC_ORDER.limit.toString(),
+            "X-RateLimit-Limit": RATE_LIMITS.PUBLIC_ORDER_CREATE.limit.toString(),
             "X-RateLimit-Remaining": rateLimit.remaining.toString(),
             "X-RateLimit-Reset": rateLimit.resetAt.toString(),
           },
@@ -186,14 +186,15 @@ export async function POST(request: NextRequest) {
     });
 
     // Emit Socket.io event for real-time notification
-    if (global.io) {
-      global.io.to(`company_${defaultCompanyId}`).emit("new_notification", {
+    const io = global.io;
+    if (io) {
+      io.to(`company_${result.order.companyId}`).emit("new_notification", {
         orderId: result.order.id,
         title: `New Order from ${result.client.name}`,
         body: `Order #${result.order.id} created`,
         type: "new_order",
       });
-      console.log(`🔌 Emitted new_order notification to company_${defaultCompanyId}`);
+      console.log(`🔌 Emitted new_order notification to company_${result.order.companyId}`);
     }
 
     const trackingUrl = `${request.nextUrl.origin}/order/track/${result.order.publicToken}`;
@@ -232,7 +233,7 @@ export async function POST(request: NextRequest) {
       {
         status: 201,
         headers: {
-          "X-RateLimit-Limit": RATE_LIMITS.PUBLIC_ORDER.limit.toString(),
+          "X-RateLimit-Limit": RATE_LIMITS.PUBLIC_ORDER_CREATE.limit.toString(),
           "X-RateLimit-Remaining": rateLimit.remaining.toString(),
           "X-RateLimit-Reset": rateLimit.resetAt.toString(),
         },
