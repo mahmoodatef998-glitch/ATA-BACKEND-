@@ -1,0 +1,79 @@
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { getServerSession } from "@/lib/auth-helpers";
+import { Prisma } from "@prisma/client";
+import { handleApiError } from "@/lib/error-handler";
+import { logger } from "@/lib/logger";
+
+export async function GET(request: NextRequest) {
+  try {
+    // Require authentication
+    const session = await getServerSession();
+    if (!session || !session.user) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
+    // Parse query parameters
+    const searchParams = request.nextUrl.searchParams;
+    const unreadOnly = searchParams.get("unreadOnly") === "true";
+    const page = parseInt(searchParams.get("page") || "1");
+    const limit = parseInt(searchParams.get("limit") || "20");
+    const skip = (page - 1) * limit;
+
+    // Convert userId to integer if it's a string
+    const userId = typeof session.user.id === "string" ? parseInt(session.user.id) : session.user.id;
+    const companyId = typeof session.user.companyId === "string" ? parseInt(session.user.companyId) : session.user.companyId;
+
+    logger.debug("Fetching notifications", {
+      userId,
+      companyId,
+      unreadOnly,
+      page,
+      limit,
+      context: "notifications"
+    });
+
+    // Build where clause - Get notifications for this user OR company-level notifications
+    const where: Prisma.notificationsWhereInput = {
+      companyId: companyId,
+      OR: [
+        { userId: userId },
+        { userId: null }, // Company-level notifications (for all users in company)
+      ],
+    };
+
+    if (unreadOnly) {
+      where.read = false;
+    }
+
+    // Fetch notifications with pagination
+    const [notifications, total] = await Promise.all([
+      prisma.notifications.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        skip,
+        take: limit,
+      }),
+      prisma.notifications.count({ where }),
+    ]);
+
+    return NextResponse.json({
+      success: true,
+      data: {
+        notifications,
+        pagination: {
+          page,
+          limit,
+          total,
+          totalPages: Math.ceil(total / limit),
+        },
+      },
+    });
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
+
